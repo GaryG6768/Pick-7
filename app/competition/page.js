@@ -12,6 +12,7 @@ export default function CompetitionPage() {
   const [message, setMessage] = useState("");
 
   const [openRound, setOpenRound] = useState(null);
+  const [expandedGameRounds, setExpandedGameRounds] = useState({});
   const [roundDetails, setRoundDetails] = useState({});
   const [loadingRound, setLoadingRound] = useState(null);
   const [gameSummaryView, setGameSummaryView] = useState({});
@@ -1394,72 +1395,48 @@ export default function CompetitionPage() {
                 }}
               >
 
-                {/* GAME HEADING */}
-
-                <div
+                {/* COLLAPSIBLE GAME HEADING */}
+                <button
+                  type="button"
+                  onClick={() => setExpandedGameRounds((current) => ({
+                    ...current,
+                    [gameNumber]: !(current[gameNumber] ?? (gameNumber === currentGameNumber)),
+                  }))}
+                  aria-expanded={expandedGameRounds[gameNumber] ?? (gameNumber === currentGameNumber)}
                   style={{
-                    display:
-                      "flex",
-
-                    alignItems:
-                      "center",
-
-                    gap: "8px",
-
-                    marginBottom:
-                      "10px",
-
-                    paddingLeft:
-                      "4px",
+                    width: "100%",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: "10px",
+                    marginBottom: (expandedGameRounds[gameNumber] ?? (gameNumber === currentGameNumber)) ? "10px" : "0",
+                    padding: "12px 14px",
+                    borderRadius: "12px",
+                    border: "1px solid rgba(0,140,210,0.35)",
+                    background: "rgba(255,255,255,0.045)",
+                    color: "inherit",
+                    font: "inherit",
+                    textAlign: "left",
+                    cursor: "pointer",
                   }}
                 >
-                  <span
-                    style={{
-                      fontSize:
-                        "20px",
-                    }}
-                  >
-                    {gameNumber ===
-                    1
-                      ? "🏆"
-                      : "🎯"}
+                  <span style={{ display: "flex", alignItems: "center", gap: "8px", minWidth: 0 }}>
+                    <span style={{ fontSize: "20px" }}>{gameNumber === 1 ? "🏆" : "🎯"}</span>
+                    <strong style={{ fontSize: "18px", letterSpacing: "0.3px" }}>GAME {gameNumber}</strong>
+                    {gameNumber === currentGameNumber && (
+                      <span className="muted" style={{ fontSize: "11px", marginLeft: "4px", fontWeight: "600" }}>
+                        CURRENT GAME
+                      </span>
+                    )}
                   </span>
-
-                  <strong
-                    style={{
-                      fontSize:
-                        "18px",
-
-                      letterSpacing:
-                        "0.3px",
-                    }}
-                  >
-                    GAME{" "}
-                    {gameNumber}
-                  </strong>
-
-                  {gameNumber ===
-                    currentGameNumber && (
-                    <span
-                      className="muted"
-                      style={{
-                        fontSize:
-                          "12px",
-
-                        marginLeft:
-                          "4px",
-
-                        fontWeight:
-                          "600",
-                      }}
-                    >
-                      CURRENT GAME
-                    </span>
-                  )}
-                </div>
+                  <span aria-hidden="true" style={{ fontSize: "18px", flexShrink: 0 }}>
+                    {(expandedGameRounds[gameNumber] ?? (gameNumber === currentGameNumber)) ? "▲" : "▼"}
+                  </span>
+                </button>
 
                 {/* ROUNDS FOR THIS GAME */}
 
+                {(expandedGameRounds[gameNumber] ?? (gameNumber === currentGameNumber)) && (
                 <div
                   style={{
                     display:
@@ -2287,6 +2264,7 @@ export default function CompetitionPage() {
                       );
                     })}
                 </div>
+                )}
               </div>
             );
           }
