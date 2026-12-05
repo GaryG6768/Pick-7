@@ -641,10 +641,25 @@ export default function CompetitionPage() {
       ? getGameNumber(latestRoundNumber)
       : 1;
 
+    // Keep the current game's leaderboard limited to players who
+    // have a score in the current game, but load their earlier game
+    // round scores too so the historical Game 1 and Game 2 boxes
+    // display correctly. Historical points must not affect this
+    // game's total.
+    const currentGamePlayerIds = new Set(
+      roundScores
+        .filter((score) => {
+          const scoreRound = roundById[score.round_id];
+          return scoreRound &&
+            getGameNumber(scoreRound.round_number) === currentGameNumber;
+        })
+        .map((score) => score.player_id)
+    );
+
     roundScores.forEach(
       (score) => {
         const scoreRound = roundById[score.round_id];
-        if (!scoreRound || getGameNumber(scoreRound.round_number) !== currentGameNumber) {
+        if (!scoreRound || !currentGamePlayerIds.has(score.player_id)) {
           return;
         }
 
@@ -677,15 +692,21 @@ export default function CompetitionPage() {
               0
           );
 
-        playerMap[
-          score.player_id
-        ].total += points;
-
+        // Store every available round score for the display boxes.
         playerMap[
           score.player_id
         ].rounds[
           score.round_id
         ] = points;
+
+        // Only current-game rounds contribute to the headline total.
+        if (
+          getGameNumber(scoreRound.round_number) === currentGameNumber
+        ) {
+          playerMap[
+            score.player_id
+          ].total += points;
+        }
       }
     );
 
